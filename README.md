@@ -27,15 +27,15 @@ This project introduces a **True Hybrid Multi-Stage Architecture**:
 
 ## 🛠️ Tools & Technologies
 
-| Category         | Technology                                   | Purpose                                                       |
-| ---------------- | -------------------------------------------- | ------------------------------------------------------------- |
-| Language         | Python 3.10+                                 | Core programming language                                     |
-| Machine Learning | `scikit-learn` (`TruncatedSVD`)              | Latent matrix factorization for collaborative filtering       |
-| Vector Database  | `ChromaDB`                                   | Local persistent dense vector storage and query engine        |
-| Embeddings       | `sentence-transformers` (`all-MiniLM-L6-v2`) | Plot and taste-profile vectorization                          |
-| Generative AI    | Meta `Llama 3.2` via `Ollama`                | Local LLM for profiling, pitch generation, and LLM-as-a-Judge |
-| Data Processing  | `pandas`, `numpy`                            | Data manipulation and numerical operations                    |
-| Web Dashboard    | `Streamlit`                                  | Interactive recommendation interface                          |
+| Category             | Technology                                   | Purpose                                                       |
+| -------------------- | -------------------------------------------- | ------------------------------------------------------------- |
+| **Language**         | Python 3.10+                                 | Core programming language                                     |
+| **Machine Learning** | `scikit-learn` (`TruncatedSVD`)              | Latent matrix factorization for collaborative filtering       |
+| **Vector Database**  | `ChromaDB`                                   | Local persistent dense vector storage and query engine        |
+| **Embeddings**       | `sentence-transformers` (`all-MiniLM-L6-v2`) | Plot and taste-profile vectorization                          |
+| **Generative AI**    | Meta `Llama 3.2` via `Ollama`                | Local LLM for profiling, pitch generation, and LLM-as-a-Judge |
+| **Data Processing**  | `pandas`, `numpy`                            | Data manipulation and numerical operations                    |
+| **Web Dashboard**    | `Streamlit`                                  | Interactive recommendation interface                          |
 
 ---
 
@@ -43,17 +43,17 @@ This project introduces a **True Hybrid Multi-Stage Architecture**:
 
 ### 1. Matrix Factorization — Truncated SVD
 
-The user-item rating matrix
+The user-item rating matrix is represented as:
 
-$$
-R \in \mathbb{R}^{m \times n}
-$$
+<p align="center">
+  <img src="https://latex.codecogs.com/svg.image?R%20%5Cin%20%5Cmathbb%7BR%7D%5E%7Bm%20%5Ctimes%20n%7D" alt="R is an m by n matrix">
+</p>
 
-is factorized into lower-rank matrices:
+and factorized into lower-rank matrices:
 
-$$
-R \approx U\Sigma V^T
-$$
+<p align="center">
+  <img src="https://latex.codecogs.com/svg.image?R%20%5Capprox%20U%5CSigma%20V%5ET" alt="R approximately equals U Sigma V transpose">
+</p>
 
 Where:
 
@@ -62,9 +62,9 @@ Where:
 * `Vᵀ ∈ ℝ^(k × n)` represents latent item features.
 * The reconstructed rating prediction is:
 
-$$
-\hat{R} = U\Sigma V^T
-$$
+<p align="center">
+  <img src="https://latex.codecogs.com/svg.image?%5Chat%7BR%7D%20%3D%20U%5CSigma%20V%5ET" alt="R hat equals U Sigma V transpose">
+</p>
 
 ---
 
@@ -72,14 +72,9 @@ $$
 
 The semantic score is derived from the cosine distance returned by ChromaDB:
 
-$$
-\text{Score}_{Semantic}
-=
-1.0 -
-\left(
-\frac{d_{cosine}}{2.0}
-\right)
-$$
+<p align="center">
+  <img src="https://latex.codecogs.com/svg.image?%5Ctext%7BScore%7D_%7BSemantic%7D%20%3D%201.0%20-%20%5Cleft%28%20%5Cfrac%7Bd_%7Bcosine%7D%7D%7B2.0%7D%20%5Cright%29" alt="Semantic similarity score formula">
+</p>
 
 This converts the distance into a similarity-oriented score suitable for downstream ranking.
 
@@ -89,18 +84,15 @@ This converts the distance into a similarity-oriented score suitable for downstr
 
 Because collaborative-filtering and semantic-retrieval scores exist on different numerical scales, both are normalized before combination:
 
-$$
-\text{Norm}(S)
-=
-\frac{S-\min(S)}
-{\max(S)-\min(S)+\epsilon}
-$$
+<p align="center">
+  <img src="https://latex.codecogs.com/svg.image?%5Ctext%7BNorm%7D%28S%29%20%3D%20%5Cfrac%7BS%20-%20%5Cmin%28S%29%7D%7B%5Cmax%28S%29%20-%20%5Cmin%28S%29%20%2B%20%5Cepsilon%7D" alt="Min max normalization formula">
+</p>
 
 where:
 
-$$
-\epsilon = 10^{-9}
-$$
+<p align="center">
+  <img src="https://latex.codecogs.com/svg.image?%5Cepsilon%20%3D%2010%5E%7B-9%7D" alt="epsilon equals ten to the negative ninth">
+</p>
 
 prevents division by zero.
 
@@ -110,16 +102,9 @@ prevents division by zero.
 
 The final hybrid score is calculated as:
 
-$$
-\text{Score}_{Hybrid}
-=
-\alpha \cdot
-\text{Norm}(\text{Score}_{CF})
-+
-(1-\alpha)
-\cdot
-\text{Norm}(\text{Score}_{Semantic})
-$$
+<p align="center">
+  <img src="https://latex.codecogs.com/svg.image?%5Ctext%7BScore%7D_%7BHybrid%7D%20%3D%20%5Calpha%20%5Ccdot%20%5Ctext%7BNorm%7D%28%5Ctext%7BScore%7D_%7BCF%7D%29%20%2B%20%281-%5Calpha%29%20%5Ccdot%20%5Ctext%7BNorm%7D%28%5Ctext%7BScore%7D_%7BSemantic%7D%29" alt="Hybrid ensemble scoring formula">
+</p>
 
 The `α` parameter controls the contribution of collaborative and semantic signals:
 
@@ -137,13 +122,9 @@ The `α` parameter controls the contribution of collaborative and semantic signa
 
 MRR measures how highly the first relevant target item appears in the recommendation list:
 
-$$
-\text{MRR}
-=
-\frac{1}{|U|}
-\sum_{u=1}^{|U|}
-\frac{1}{\text{rank}_u}
-$$
+<p align="center">
+  <img src="https://latex.codecogs.com/svg.image?%5Ctext%7BMRR%7D%20%3D%20%5Cfrac%7B1%7D%7B%7CU%7C%7D%20%5Csum_%7Bu%3D1%7D%5E%7B%7CU%7D%20%5Cfrac%7B1%7D%7B%5Ctext%7Brank%7D_u%7D" alt="Mean Reciprocal Rank formula">
+</p>
 
 If the target item does not appear within the evaluated top-`K` results, its reciprocal-rank contribution is `0`.
 
@@ -151,34 +132,25 @@ If the target item does not appear within the evaluated top-`K` results, its rec
 
 ### Normalized Discounted Cumulative Gain (NDCG@K)
 
-NDCG rewards relevant items appearing near the top of the recommendation list:
+NDCG rewards relevant items appearing near the top of the recommendation list.
 
-$$
-\text{DCG}_K
-=
-\sum_{i=1}^{K}
-\frac{rel_i}
-{\log_2(i+1)}
-$$
+The Discounted Cumulative Gain is:
+
+<p align="center">
+  <img src="https://latex.codecogs.com/svg.image?%5Ctext%7BDCG%7D_K%20%3D%20%5Csum_%7Bi%3D1%7D%5EK%20%5Cfrac%7Brel_i%7D%7B%5Clog_2%28i%2B1%29%7D" alt="DCG at K formula">
+</p>
 
 and:
 
-$$
-\text{NDCG}_K
-=
-\frac{\text{DCG}_K}
-{\text{IDCG}_K}
-$$
+<p align="center">
+  <img src="https://latex.codecogs.com/svg.image?%5Ctext%7BNDCG%7D_K%20%3D%20%5Cfrac%7B%5Ctext%7BDCG%7D_K%7D%7B%5Ctext%7BIDCG%7D_K%7D" alt="NDCG at K formula">
+</p>
 
 For binary leave-one-out evaluation with a single relevant target item:
 
-$$
-\text{IDCG}_K
-=
-\frac{1}{\log_2(1+1)}
-=
-1.0
-$$
+<p align="center">
+  <img src="https://latex.codecogs.com/svg.image?%5Ctext%7BIDCG%7D_K%20%3D%20%5Cfrac%7B1%7D%7B%5Clog_2%281%2B1%29%7D%20%3D%201.0" alt="Ideal DCG formula">
+</p>
 
 ---
 
@@ -292,7 +264,7 @@ Implements the core hybrid recommendation engine:
 
 #### `two_stage_recommender.py`
 
-Implements a multi-stage recommendation architecture:
+Implements a multi-stage recommendation architecture.
 
 **Stage 1 — Candidate Generation**
 
@@ -344,14 +316,14 @@ The complete system follows a multi-stage architecture:
 ```text
                     ┌──────────────────────┐
                     │   User Interaction   │
-                    │      History         │
+                    │       History        │
                     └──────────┬───────────┘
                                │
                  ┌─────────────┴─────────────┐
                  │                           │
                  ▼                           ▼
         ┌─────────────────┐        ┌──────────────────┐
-        │ Collaborative  │        │ Semantic Retrieval│
+        │ Collaborative   │        │ Semantic Retrieval│
         │ Filtering       │        │                  │
         │                 │        │ Sentence         │
         │ Truncated SVD   │        │ Transformers     │
@@ -380,7 +352,7 @@ The complete system follows a multi-stage architecture:
                                │
                                ▼
                     ┌──────────────────────┐
-                    │   Llama 3.2 LLM      │
+                    │   Llama 3.2 LLM     │
                     │ Re-Ranking & Pitch   │
                     └──────────┬───────────┘
                                │
